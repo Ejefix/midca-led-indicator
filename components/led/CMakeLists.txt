@@ -1,6 +1,7 @@
 idf_component_register(
     SRCS
         "src/led.cpp"
+        "src/led_result.cpp"
         "src/status_led.cpp"
     INCLUDE_DIRS
         "include"
