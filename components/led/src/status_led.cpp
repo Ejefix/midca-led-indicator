@@ -123,7 +123,7 @@ LedInitResult StatusLed::init(int core)
     const esp_err_t err = led_strip_new_rmt_device(&cfg, &rmt, &strip);
     if (err != ESP_OK)
     {
-        std::printf("LED: led_strip_new_rmt_device: %s\n", esp_err_to_name(err));
+        std::printf("[LED] led_strip_new_rmt_device: %s\n", esp_err_to_name(err));
         strip = nullptr;
         return LedInitResult::RmtCreateFailed;
     }
@@ -136,7 +136,7 @@ LedInitResult StatusLed::init(int core)
     if (xTaskCreatePinnedToCore(&blinkTaskEntry, "statusLed", kLedTaskStack, this, kLedPriority,
                                 &task, core) != pdPASS)
     {
-        std::printf("LED: не удалось создать задачу мигания\n");
+        std::printf("[LED] не удалось создать задачу мигания\n");
         task = nullptr;
         running = false;
         ready = false;
@@ -255,7 +255,7 @@ bool StatusLed::showColor(uint8_t r, uint8_t g, uint8_t b)
     }
     if (err != ESP_OK)
     {
-        std::printf("LED: set_pixel: %s\n", esp_err_to_name(err));
+        std::printf("[LED] set_pixel: %s\n", esp_err_to_name(err));
         return false;
     }
     return true;
