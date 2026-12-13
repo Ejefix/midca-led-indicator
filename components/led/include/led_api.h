@@ -25,11 +25,11 @@ namespace ledAPI
     LedResult apply(const LedBrightnessPattern &pattern);
 
     /* Время горения длинного сигнала, мс (0 — брать из pattern.timeMs). */
-    void setLongMs(uint32_t ms);
+    LedResult setLongMs(uint32_t ms);
 
     /* Время горения короткого сигнала, мс (0 — брать из pattern.timeMs). */
-    void setShortMs(uint32_t ms);
+    LedResult setShortMs(uint32_t ms);
 
     /* Погасить светодиод. */
-    void off();
+    LedResult off();
 } // namespace ledAPI

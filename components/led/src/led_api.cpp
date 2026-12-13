@@ -33,27 +33,35 @@ namespace ledAPI
         return (gLed != nullptr) ? gLed->apply(pattern) : LedResult::NotReady;
     }
 
-    void setLongMs(uint32_t ms)
+    LedResult setLongMs(uint32_t ms)
     {
-        if (gLed != nullptr)
+        if (gLed == nullptr)
         {
-            gLed->setLongMs(ms);
+            return LedResult::NotReady;
         }
+
+        gLed->setLongMs(ms);
+        return LedResult::Ok;
     }
 
-    void setShortMs(uint32_t ms)
+    LedResult setShortMs(uint32_t ms)
     {
-        if (gLed != nullptr)
+        if (gLed == nullptr)
         {
-            gLed->setShortMs(ms);
+            return LedResult::NotReady;
         }
+
+        gLed->setShortMs(ms);
+        return LedResult::Ok;
     }
 
-    void off()
+    LedResult off()
     {
-        if (gLed != nullptr)
+        if (gLed == nullptr)
         {
-            gLed->apply(LedPattern{});
+            return LedResult::NotReady;
         }
+
+        return gLed->apply(LedPattern{});
     }
 } // namespace ledAPI
