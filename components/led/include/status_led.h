@@ -115,9 +115,9 @@ public:
     void setShortMs(uint32_t ms);
 
 private:
-    bool showColor(uint8_t r, uint8_t g, uint8_t b);
-    bool showCurrent();
-    bool showBrightness(LedColor color, uint8_t percent);
+    void showColor(uint8_t r, uint8_t g, uint8_t b);
+    void showCurrent();
+    void showBrightness(LedColor color, uint8_t percent);
     void blinkTask();
     static void blinkTaskEntry(void *arg);
 

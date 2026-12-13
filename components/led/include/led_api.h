@@ -10,26 +10,30 @@
  * Внутри — драйвер StatusLed (RMT + задача мигания). Потребителю не нужно
  * знать про RMT и приоритеты: он инициализирует индикатор на нужном GPIO
  * и отдаёт образцы LedPattern через apply().
+ *
+ * Предусловие: перед любым вызовом (кроме init) должен быть выполнен
+ * ledAPI::init(). Нарушение — ошибка программиста, прошивка аварийно
+ * останавливается с сообщением в логе, а не молча возвращает ошибку.
  */
 namespace ledAPI
 {
-    
-    /* Поднять индикатор на пине gpio (по умолчанию — 48). */
-    /* gpio — data pin; core — 0 or 1, must be given explicitly. */
-    LedInitResult init(int gpio, int core);
 
-    /* Показать образец: длинные/короткие моргания, время, приоритет. */
-    LedResult apply(const LedPattern &pattern);
+/* Поднять индикатор на пине gpio (по умолчанию — 48). */
+/* gpio — data pin; core — 0 or 1, must be given explicitly. */
+LedInitResult init(int gpio, int core);
 
-    /* Показать образец: мигание яркостью (без пауз и без выключения в 0). */
-    LedResult apply(const LedBrightnessPattern &pattern);
+/* Показать образец: длинные/короткие моргания, время, приоритет. */
+LedResult apply(const LedPattern &pattern);
 
-    /* Время горения длинного сигнала, мс (0 — брать из pattern.timeMs). */
-    LedResult setLongMs(uint32_t ms);
+/* Показать образец: мигание яркостью (без пауз и без выключения в 0). */
+LedResult apply(const LedBrightnessPattern &pattern);
 
-    /* Время горения короткого сигнала, мс (0 — брать из pattern.timeMs). */
-    LedResult setShortMs(uint32_t ms);
+/* Время горения длинного сигнала, мс (0 — брать из pattern.timeMs). */
+void setLongMs(uint32_t ms);
 
-    /* Погасить светодиод. */
-    LedResult off();
+/* Время горения короткого сигнала, мс (0 — брать из pattern.timeMs). */
+void setShortMs(uint32_t ms);
+
+/* Погасить светодиод. */
+LedResult off();
 } // namespace ledAPI

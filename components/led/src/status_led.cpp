@@ -1,9 +1,19 @@
 #include "status_led.h"
 
 #include <cstdio>
+#include <cstdlib>
 
 namespace
 {
+    /* Сбой драйвера индикатора: сигнал больше не соответствует состоянию,
+     * поэтому прошивка останавливается, а не мигает «как получится». */
+    [[noreturn]] void fatalLed(const char *what)
+    {
+        std::printf("[LED] FATAL: %s\n", what);
+        std::fflush(stdout);
+        std::abort();
+    }
+
     // Разрешение RMT: 10 МГц достаточно для WS2812 (бит ~1.25 мкс).
     constexpr uint32_t kRmtResolutionHz = 10 * 1000 * 1000;
 
@@ -281,12 +291,13 @@ void StatusLed::setShortMs(uint32_t ms)
     }
 }
 
-bool StatusLed::showColor(uint8_t r, uint8_t g, uint8_t b)
+void StatusLed::showColor(uint8_t r, uint8_t g, uint8_t b)
 {
     if (strip == nullptr)
     {
-        return false;
+        fatalLed("showColor(): strip is null");
     }
+
     esp_err_t err = led_strip_set_pixel(strip, 0, r, g, b);
     if (err == ESP_OK)
     {
@@ -294,13 +305,12 @@ bool StatusLed::showColor(uint8_t r, uint8_t g, uint8_t b)
     }
     if (err != ESP_OK)
     {
-        std::printf("[LED] set_pixel: %s\n", esp_err_to_name(err));
-        return false;
+        std::printf("[LED] strip error: %s\n", esp_err_to_name(err));
+        fatalLed("showColor(): RMT strip failed");
     }
-    return true;
 }
 
-bool StatusLed::showCurrent()
+void StatusLed::showCurrent()
 {
     LedColor color;
     uint8_t brightness;
@@ -311,13 +321,13 @@ bool StatusLed::showCurrent()
     taskEXIT_CRITICAL(&mux);
 
     const LedRgb rgb = ledRgbFor(color);
-    return showColor(scale(rgb.r, brightness), scale(rgb.g, brightness), scale(rgb.b, brightness));
+    showColor(scale(rgb.r, brightness), scale(rgb.g, brightness), scale(rgb.b, brightness));
 }
 
-bool StatusLed::showBrightness(LedColor color, uint8_t percent)
+void StatusLed::showBrightness(LedColor color, uint8_t percent)
 {
     const LedRgb rgb = ledRgbFor(color);
-    return showColor(scale(rgb.r, percent), scale(rgb.g, percent), scale(rgb.b, percent));
+    showColor(scale(rgb.r, percent), scale(rgb.g, percent), scale(rgb.b, percent));
 }
 
 void StatusLed::blinkTaskEntry(void *arg)
