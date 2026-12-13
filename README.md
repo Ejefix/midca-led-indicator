@@ -2,6 +2,8 @@
 
 **English** | [Русский](README.ru.md)
 
+Part of the [MIDCA](https://midca.by/en/) project — open components of the MIDCA control system.
+
 A standalone ESP-IDF (ESP32-S3) project with a reusable `led` component: a
 WS2812 status LED with interval patterns (long/short blinks), a brightness
 blink mode and a priority arbiter.
