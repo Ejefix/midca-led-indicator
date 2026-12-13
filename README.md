@@ -6,12 +6,12 @@ Part of the [MIDCA](https://midca.by/en/) project — open components of the MID
 
 ## Features
 
-- `led::init(gpio, core)` — bring up the LED on a GPIO, blink task on the given core (0/1).
-- `led::apply(LedPattern)` — long/short blinks with time, priority and duration.
-- `led::apply(LedBrightnessPattern)` — blink by brightness (e.g. 10% / 30%),
+- `ledAPI::init(gpio, core)` — bring up the LED on a GPIO, blink task on the given core (0/1).
+- `ledAPI::apply(LedPattern)` — long/short blinks with time, priority and duration.
+- `ledAPI::apply(LedBrightnessPattern)` — blink by brightness (e.g. 10% / 30%),
   one colour, no off pauses.
-- `led::setLongMs()` / `led::setShortMs()` — blink on-times.
-- `led::off()`.
+- `ledAPI::setLongMs()` / `ledAPI::setShortMs()` — blink on-times.
+- `ledAPI::off()`.
 - Priority: a lower-priority pattern does not override a higher one; a pattern
   is released automatically after `durationMs`.
 
@@ -22,7 +22,7 @@ LED/
 ├── CMakeLists.txt                  project (ESP-IDF)
 ├── components/led/
 │   ├── include/
-│   │   ├── led.h                   C++ facade (namespace led)
+│   │   ├── led.h                   C++ facade (namespace ledAPI)
 │   │   ├── led_result.h            LedInitResult
 │   │   └── status_led.h            StatusLed + pattern structs
 │   ├── src/
@@ -35,7 +35,7 @@ LED/
 ## API
 
 ```cpp
-namespace led
+namespace ledAPI
 {
     LedInitResult init(int gpio, int core);           // gpio: data pin; core: 0/1
     LedResult apply(const LedPattern &pattern);       // interval patterns

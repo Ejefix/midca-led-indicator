@@ -1,7 +1,7 @@
-#include "led.h"
+#include "led_api.h"
 
 /*
- * Мост между C++-фасадом (namespace led) и драйвером StatusLed.
+ * Мост между C++-фасадом (namespace ledAPI) и драйвером StatusLed.
  * Никакой логики здесь нет — только вызовы методов.
  */
 
@@ -10,7 +10,7 @@ namespace
     StatusLed *gLed = nullptr;
 } // namespace
 
-namespace led
+namespace ledAPI
 {
     LedInitResult init(int gpio, int core)
     {
@@ -56,4 +56,4 @@ namespace led
             gLed->apply(LedPattern{});
         }
     }
-} // namespace led
+} // namespace ledAPI

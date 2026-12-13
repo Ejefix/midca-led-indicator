@@ -1,4 +1,4 @@
-#include "led.h"
+#include "led_api.h"
 
 #include <cstdio>
 
@@ -21,7 +21,7 @@ namespace
 
 extern "C" void app_main(void)
 {
-    if (led::init(48, kLedCore) != LedInitResult::Ok)
+    if (ledAPI::init(48, kLedCore) != LedInitResult::Ok)
     {
         std::printf("[LED] индикатор не инициализировался\n");
         return;
@@ -30,8 +30,8 @@ extern "C" void app_main(void)
     std::printf("[LED] ready on core %d\n", kLedCore);
 
     // Времена горения: длинное 500 мс, короткое 150 мс.
-    led::setLongMs(500);
-    led::setShortMs(150);
+    ledAPI::setLongMs(500);
+    ledAPI::setShortMs(150);
 
     std::printf("[LED] готов ( long = 500, short = 150)\n");
 
@@ -61,12 +61,12 @@ extern "C" void app_main(void)
 
     for (;;)
     {
-        led::apply(blinks);
+        ledAPI::apply(blinks);
         vTaskDelay(pdMS_TO_TICKS(6000));
 
-        led::apply(breathe);
+        ledAPI::apply(breathe);
         vTaskDelay(pdMS_TO_TICKS(6000));
-        led::apply(breathe1);
+        ledAPI::apply(breathe1);
         vTaskDelay(pdMS_TO_TICKS(6000));
     }
 }

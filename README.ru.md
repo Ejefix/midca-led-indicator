@@ -6,13 +6,13 @@
 
 ## Возможности
 
-- `led::init(gpio, core)` — поднять индикатор на пине, задача мигания на указанном ядре (0/1).
-- `led::apply(LedPattern)` — длинные/короткие моргания с временем, приоритетом
+- `ledAPI::init(gpio, core)` — поднять индикатор на пине, задача мигания на указанном ядре (0/1).
+- `ledAPI::apply(LedPattern)` — длинные/короткие моргания с временем, приоритетом
   и временем удержания.
-- `led::apply(LedBrightnessPattern)` — мигание яркостью (например 10% / 30%),
+- `ledAPI::apply(LedBrightnessPattern)` — мигание яркостью (например 10% / 30%),
   один цвет, без пауз и без выключения в 0.
-- `led::setLongMs()` / `led::setShortMs()` — время горения длинного/короткого.
-- `led::off()`.
+- `ledAPI::setLongMs()` / `ledAPI::setShortMs()` — время горения длинного/короткого.
+- `ledAPI::off()`.
 - Приоритет: низкий не перебивает высокий; по `durationMs` образец отпускается сам.
 
 ## Состав
@@ -22,7 +22,7 @@ LED/
 ├── CMakeLists.txt                  проект (ESP-IDF)
 ├── components/led/
 │   ├── include/
-│   │   ├── led.h                   C++-фасад (namespace led)
+│   │   ├── led.h                   C++-фасад (namespace ledAPI)
 │   │   ├── led_result.h            LedInitResult
 │   │   └── status_led.h            StatusLed + структуры образцов
 │   ├── src/
@@ -35,7 +35,7 @@ LED/
 ## API
 
 ```cpp
-namespace led
+namespace ledAPI
 {
     LedInitResult init(int gpio, int core);           // gpio: пин данных; core: 0/1
     LedResult apply(const LedPattern &pattern);       // интервалы

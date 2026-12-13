@@ -2,7 +2,7 @@
 #include <cstdint>
 
 /*
- * LedInitResult — result of led::init().
+ * LedInitResult — result of ledAPI::init().
  *
  * Only LED-related errors (RMT and the blink task). Ok == 0.
  */
@@ -19,7 +19,7 @@ enum class LedInitResult : uint8_t
 const char *ledInitResultText(LedInitResult result);
 
 /*
- * LedResult — result of a led::apply() call.
+ * LedResult — result of a ledAPI::apply() call.
  *
  * Ok == 0. Higher-priority patterns are not overridden, which is reported as
  * PriorityIgnored (not an error).

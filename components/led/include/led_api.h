@@ -11,7 +11,7 @@
  * знать про RMT и приоритеты: он инициализирует индикатор на нужном GPIO
  * и отдаёт образцы LedPattern через apply().
  */
-namespace led
+namespace ledAPI
 {
     
     /* Поднять индикатор на пине gpio (по умолчанию — 48). */
@@ -32,4 +32,4 @@ namespace led
 
     /* Погасить светодиод. */
     void off();
-} // namespace led
+} // namespace ledAPI
