@@ -148,11 +148,11 @@ LedInitResult StatusLed::init(int core)
     return LedInitResult::Ok;
 }
 
-bool StatusLed::apply(const LedPattern &newPattern)
+LedResult StatusLed::apply(const LedPattern &newPattern)
 {
     if (!ready || strip == nullptr)
     {
-        return false;
+        return LedResult::NotReady;
     }
 
     taskENTER_CRITICAL(&mux);
@@ -161,7 +161,7 @@ bool StatusLed::apply(const LedPattern &newPattern)
     if (newPattern.priority < currentPriority)
     {
         taskEXIT_CRITICAL(&mux);
-        return false;
+        return LedResult::PriorityIgnored;
     }
 
     // Запоминаем образец «дефолтного» уровня: к нему вернёмся после отпускания.
@@ -183,14 +183,14 @@ bool StatusLed::apply(const LedPattern &newPattern)
     {
         xTaskNotifyGive(task); // разбудить: образец изменился
     }
-    return true;
+    return LedResult::Ok;
 }
 
-bool StatusLed::apply(const LedBrightnessPattern &newPattern)
+LedResult StatusLed::apply(const LedBrightnessPattern &newPattern)
 {
     if (!ready || strip == nullptr)
     {
-        return false;
+        return LedResult::NotReady;
     }
 
     taskENTER_CRITICAL(&mux);
@@ -199,7 +199,7 @@ bool StatusLed::apply(const LedBrightnessPattern &newPattern)
     if (newPattern.priority < currentPriority)
     {
         taskEXIT_CRITICAL(&mux);
-        return false;
+        return LedResult::PriorityIgnored;
     }
 
     brightPattern = newPattern;
@@ -215,7 +215,7 @@ bool StatusLed::apply(const LedBrightnessPattern &newPattern)
     {
         xTaskNotifyGive(task); // разбудить: образец изменился
     }
-    return true;
+    return LedResult::Ok;
 }
 
 void StatusLed::setLongMs(uint32_t ms)

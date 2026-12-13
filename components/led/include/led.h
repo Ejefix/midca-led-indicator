@@ -19,10 +19,10 @@ namespace led
     LedInitResult init(int gpio, int core);
 
     /* Показать образец: длинные/короткие моргания, время, приоритет. */
-    bool apply(const LedPattern &pattern);
+    LedResult apply(const LedPattern &pattern);
 
     /* Показать образец: мигание яркостью (без пауз и без выключения в 0). */
-    bool apply(const LedBrightnessPattern &pattern);
+    LedResult apply(const LedBrightnessPattern &pattern);
 
     /* Время горения длинного сигнала, мс (0 — брать из pattern.timeMs). */
     void setLongMs(uint32_t ms);

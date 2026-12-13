@@ -103,10 +103,10 @@ public:
     LedInitResult init(int core);
 
     /* Показать образец мигания интервалами. */
-    bool apply(const LedPattern &pattern);
+    LedResult apply(const LedPattern &pattern);
 
     /* Показать образец мигания яркостью. */
-    bool apply(const LedBrightnessPattern &pattern);
+    LedResult apply(const LedBrightnessPattern &pattern);
 
     /* Время горения длинного сигнала, мс (0 — брать из pattern.timeMs). */
     void setLongMs(uint32_t ms);

@@ -23,14 +23,14 @@ namespace led
         return gLed->init(core);
     }
 
-    bool apply(const LedPattern &pattern)
+    LedResult apply(const LedPattern &pattern)
     {
-        return (gLed != nullptr) ? gLed->apply(pattern) : false;
+        return (gLed != nullptr) ? gLed->apply(pattern) : LedResult::NotReady;
     }
 
-    bool apply(const LedBrightnessPattern &pattern)
+    LedResult apply(const LedBrightnessPattern &pattern)
     {
-        return (gLed != nullptr) ? gLed->apply(pattern) : false;
+        return (gLed != nullptr) ? gLed->apply(pattern) : LedResult::NotReady;
     }
 
     void setLongMs(uint32_t ms)
