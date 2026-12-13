@@ -1,0 +1,12 @@
+idf_component_register(
+    SRCS
+        "src/led.cpp"
+        "src/status_led.cpp"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        freertos
+        esp_driver_gpio
+        esp_timer
+        led_strip
+)

@@ -1,0 +1,20 @@
+# Сборка ESP-IDF
+build/
+build_ninja/
+managed_components/
+sdkconfig
+sdkconfig.old
+sdkconfig.old.*
+dependencies.lock
+.cache/
+.vscode/
+
+# Бинарники и их сырой вид
+sig.bin
+*.bin
+
+# Резервные копии и логи
+sdkconfig.bak-*
+sdkconfig.defaults.bak-*
+*.bak-*
+*.log

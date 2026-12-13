@@ -1,0 +1,34 @@
+#pragma once
+#include <cstdint>
+
+#include "status_led.h"
+#include "led_result.h"
+
+/*
+ * led — публичный C++-фасад компонента индикации (WS2812).
+ *
+ * Внутри — драйвер StatusLed (RMT + задача мигания). Потребителю не нужно
+ * знать про RMT и приоритеты: он инициализирует индикатор на нужном GPIO
+ * и отдаёт образцы LedPattern через apply().
+ */
+namespace led
+{
+    
+    /* Поднять индикатор на пине gpio (по умолчанию — 48). */
+    LedInitResult init(int gpio = 48, int core = 0);
+
+    /* Показать образец: длинные/короткие моргания, время, приоритет. */
+    bool apply(const LedPattern &pattern);
+
+    /* Показать образец: мигание яркостью (без пауз и без выключения в 0). */
+    bool apply(const LedBrightnessPattern &pattern);
+
+    /* Время горения длинного сигнала, мс (0 — брать из pattern.timeMs). */
+    void setLongMs(uint32_t ms);
+
+    /* Время горения короткого сигнала, мс (0 — брать из pattern.timeMs). */
+    void setShortMs(uint32_t ms);
+
+    /* Погасить светодиод. */
+    void off();
+} // namespace led
