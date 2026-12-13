@@ -15,7 +15,8 @@ namespace led
 {
     
     /* Поднять индикатор на пине gpio (по умолчанию — 48). */
-    LedInitResult init(int gpio = 48, int core = 0);
+    /* gpio — data pin; core — 0 or 1, must be given explicitly. */
+    LedInitResult init(int gpio, int core);
 
     /* Показать образец: длинные/короткие моргания, время, приоритет. */
     bool apply(const LedPattern &pattern);

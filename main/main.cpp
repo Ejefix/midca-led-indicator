@@ -11,9 +11,17 @@
  *  - образец мигания интервалами (длинные + короткие);
  *  - образец мигания яркостью (10% / 30%) одним цветом, без пауз.
  */
+/*
+ * Demo of the led component: the core is given explicitly (0 or 1).
+ */
+namespace
+{
+    constexpr int kLedCore = 0;
+}
+
 extern "C" void app_main(void)
 {
-    if (led::init() != LedInitResult::Ok)
+    if (led::init(48, kLedCore) != LedInitResult::Ok)
     {
         std::printf("[LED] индикатор не инициализировался\n");
         return;
