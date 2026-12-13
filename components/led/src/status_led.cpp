@@ -69,6 +69,25 @@ namespace
         }
         return static_cast<uint8_t>((static_cast<uint16_t>(value) * percent) / 100);
     }
+    // Сравнение ТОЛЬКО рисунка: приоритет и окно времени проверяются отдельно,
+    // потому что один и тот же рисунок с новым окном — это обновление времени,
+    // а не повтор (например, продлить окно поиска).
+    bool sameVisual(const LedPattern &a, const LedPattern &b)
+    {
+        return (a.color == b.color) &&
+               (a.brightness == b.brightness) &&
+               (a.longBlinks == b.longBlinks) &&
+               (a.shortBlinks == b.shortBlinks) &&
+               (a.timeMs == b.timeMs);
+    }
+
+    bool sameVisual(const LedBrightnessPattern &a, const LedBrightnessPattern &b)
+    {
+        return (a.color == b.color) &&
+               (a.brightnessLow == b.brightnessLow) &&
+               (a.brightnessHigh == b.brightnessHigh) &&
+               (a.periodMs == b.periodMs);
+    }
 } // namespace
 
 StatusLed::StatusLed(int gpio, uint32_t maxLeds) : pin{gpio}, leds{maxLeds}
@@ -157,6 +176,17 @@ LedResult StatusLed::apply(const LedPattern &newPattern)
 
     taskENTER_CRITICAL(&mux);
 
+    // Повтор без нового окна времени: рисунок и приоритет те же — не трогаем,
+    // иначе повторный apply() перезапустит фазу мигания и диод замрёт.
+    // Вызов с durationMs > 0 — это обновление времени (продлить окно поиска),
+    // его пропускаем: он обновит releaseAt и разбудит задачу.
+    if (!brightnessMode && (newPattern.durationMs == 0) &&
+        (newPattern.priority == currentPriority) && sameVisual(pattern, newPattern))
+    {
+        taskEXIT_CRITICAL(&mux);
+        return LedResult::Ok;
+    }
+
     // Низкий приоритет не перебивает высокий.
     if (newPattern.priority < currentPriority)
     {
@@ -194,6 +224,15 @@ LedResult StatusLed::apply(const LedBrightnessPattern &newPattern)
     }
 
     taskENTER_CRITICAL(&mux);
+
+    // То же, что в apply(LedPattern): повтор без окна времени — no-op,
+    // вызов с durationMs > 0 обновляет время жизни.
+    if (brightnessMode && (newPattern.durationMs == 0) &&
+        (newPattern.priority == currentPriority) && sameVisual(brightPattern, newPattern))
+    {
+        taskEXIT_CRITICAL(&mux);
+        return LedResult::Ok;
+    }
 
     // Низкий приоритет не перебивает высокий.
     if (newPattern.priority < currentPriority)
