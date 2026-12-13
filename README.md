@@ -10,7 +10,7 @@ blink mode and a priority arbiter.
 
 ## Features
 
-- `led::init(gpio)` — bring up the LED on a GPIO (default 48).
+- `led::init(gpio, core)` — bring up the LED on a GPIO, blink task on the given core (0/1).
 - `led::apply(LedPattern)` — long/short blinks with time, priority and duration.
 - `led::apply(LedBrightnessPattern)` — blink by brightness (e.g. 10% / 30%),
   one colour, no off pauses.
@@ -41,11 +41,9 @@ LED/
 ```cpp
 namespace led
 {
-    constexpr int kGpioDefault = 48;
-
-    bool init(int gpio = kGpioDefault);
-    bool apply(const LedPattern &pattern);            // interval patterns
-    bool apply(const LedBrightnessPattern &pattern);  // brightness blink
+    LedInitResult init(int gpio, int core);           // gpio: data pin; core: 0/1
+    LedResult apply(const LedPattern &pattern);       // interval patterns
+    LedResult apply(const LedBrightnessPattern &pattern); // brightness blink
     void setLongMs(uint32_t ms);
     void setShortMs(uint32_t ms);
     void off();

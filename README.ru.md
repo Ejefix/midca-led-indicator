@@ -10,7 +10,7 @@
 
 ## Возможности
 
-- `led::init(gpio)` — поднять индикатор на пине (по умолчанию 48).
+- `led::init(gpio, core)` — поднять индикатор на пине, задача мигания на указанном ядре (0/1).
 - `led::apply(LedPattern)` — длинные/короткие моргания с временем, приоритетом
   и временем удержания.
 - `led::apply(LedBrightnessPattern)` — мигание яркостью (например 10% / 30%),
@@ -41,11 +41,9 @@ LED/
 ```cpp
 namespace led
 {
-    constexpr int kGpioDefault = 48;
-
-    bool init(int gpio = kGpioDefault);
-    bool apply(const LedPattern &pattern);            // интервалы
-    bool apply(const LedBrightnessPattern &pattern);  // мигание яркостью
+    LedInitResult init(int gpio, int core);           // gpio: пин данных; core: 0/1
+    LedResult apply(const LedPattern &pattern);       // интервалы
+    LedResult apply(const LedBrightnessPattern &pattern); // мигание яркостью
     void setLongMs(uint32_t ms);
     void setShortMs(uint32_t ms);
     void off();
