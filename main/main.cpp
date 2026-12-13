@@ -27,6 +27,8 @@ extern "C" void app_main(void)
         return;
     }
 
+    std::printf("[LED] ready on core %d\n", kLedCore);
+
     // Времена горения: длинное 500 мс, короткое 150 мс.
     led::setLongMs(500);
     led::setShortMs(150);
