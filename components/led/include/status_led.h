@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <cstdint>
 
 #include "led_result.h"
@@ -56,7 +56,6 @@ struct LedPattern
     uint8_t brightness{0};  // 0..100 % — яркость
     uint8_t longBlinks{0};  // число длинных морганий
     uint8_t shortBlinks{0}; // число коротких морганий
-    uint32_t timeMs{300};   // время горения: длинное = timeMs, короткое = timeMs/3
     LedColorPriority priority{LedColorPriority::One};
     uint32_t durationMs{0}; // 0 = держать, пока не заменят/отпустят
 };
@@ -108,10 +107,10 @@ public:
     /* Показать образец мигания яркостью. */
     LedResult apply(const LedBrightnessPattern &pattern);
 
-    /* Время горения длинного сигнала, мс (0 — брать из pattern.timeMs). */
+    /* Время горения длинного сигнала, мс (0 — значение по умолчанию). */
     void setLongMs(uint32_t ms);
 
-    /* Время горения короткого сигнала, мс (0 — брать из pattern.timeMs). */
+    /* Время горения короткого сигнала, мс (0 — значение по умолчанию). */
     void setShortMs(uint32_t ms);
 
 private:
@@ -124,8 +123,8 @@ private:
     int pin;       // пин данных WS2812 (аппаратный параметр)
     uint32_t leds; // число светодиодов в ленте (аппаратный параметр)
 
-    uint32_t longMs_{0};  // время горения длинного сигнала, мс (0 — из pattern.timeMs)
-    uint32_t shortMs_{0}; // время горения короткого сигнала, мс (0 — из pattern.timeMs)
+    uint32_t longMs_{800};  // время горения длинного сигнала, мс (0 — по умолчанию 1000)
+    uint32_t shortMs_{280};  // время горения короткого сигнала, мс (0 — по умолчанию 300)
     led_strip_handle_t strip{nullptr};
     bool ready{false};
 

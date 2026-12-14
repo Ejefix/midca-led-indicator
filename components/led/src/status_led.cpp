@@ -15,11 +15,13 @@ namespace
     }
 
     // Разрешение RMT: 10 МГц достаточно для WS2812 (бит ~1.25 мкс).
-    constexpr uint32_t kRmtResolutionHz = 10 * 1000 * 1000;
+    constexpr uint32_t mRmtResolutionHz = 10 * 1000 * 1000;
 
-    // Базовый ритм мигания, если в образце timeMs == 0.
-    constexpr uint32_t kLedBlinkOnMs = 150;
-    constexpr uint32_t kLedBlinkOffMs = 250;
+    // Базовый ритм мигания: длинный 1000 мс, короткий 300 мс,
+    // пауза между сериями — как длинный сигнал.
+    constexpr uint32_t mLedBlinkLongMs = 1000;
+    constexpr uint32_t mLedBlinkShortMs = 300;
+    constexpr uint32_t mLedBlinkOffMs = 1000;
 
     // Соответствие «имя цвета → RGB» (WS2812).
     struct LedRgb
@@ -57,8 +59,8 @@ namespace
         }
     }
 
-    constexpr UBaseType_t kLedPriority = 1;
-    constexpr uint32_t kLedTaskStack = 3072;
+    constexpr UBaseType_t mLedPriority = 1;
+    constexpr uint32_t mLedTaskStack = 3072;
 
     // Дошло ли время тика (с учётом переполнения счётчика).
     bool timeReached(TickType_t due)
@@ -87,8 +89,7 @@ namespace
         return (a.color == b.color) &&
                (a.brightness == b.brightness) &&
                (a.longBlinks == b.longBlinks) &&
-               (a.shortBlinks == b.shortBlinks) &&
-               (a.timeMs == b.timeMs);
+               (a.shortBlinks == b.shortBlinks);
     }
 
     bool sameVisual(const LedBrightnessPattern &a, const LedBrightnessPattern &b)
@@ -145,7 +146,7 @@ LedInitResult StatusLed::init(int core)
     cfg.flags.invert_out = false;
 
     led_strip_rmt_config_t rmt{};
-    rmt.resolution_hz = kRmtResolutionHz;
+    rmt.resolution_hz = mRmtResolutionHz;
     rmt.mem_block_symbols = 0;
     rmt.flags.with_dma = false;
 
@@ -162,7 +163,7 @@ LedInitResult StatusLed::init(int core)
 
     ready = true;
     running = true;
-    if (xTaskCreatePinnedToCore(&blinkTaskEntry, "statusLed", kLedTaskStack, this, kLedPriority,
+    if (xTaskCreatePinnedToCore(&blinkTaskEntry, "statusLed", mLedTaskStack, this, mLedPriority,
                                 &task, core) != pdPASS)
     {
         std::printf("[LED] не удалось создать задачу мигания\n");
@@ -269,6 +270,11 @@ LedResult StatusLed::apply(const LedBrightnessPattern &newPattern)
 
 void StatusLed::setLongMs(uint32_t ms)
 {
+    if (ms < 400)
+    {
+        return;
+    }
+
     taskENTER_CRITICAL(&mux);
     longMs_ = ms;
     taskEXIT_CRITICAL(&mux);
@@ -281,6 +287,10 @@ void StatusLed::setLongMs(uint32_t ms)
 
 void StatusLed::setShortMs(uint32_t ms)
 {
+    if (ms < 150)
+    {
+        return;
+    }
     taskENTER_CRITICAL(&mux);
     shortMs_ = ms;
     taskEXIT_CRITICAL(&mux);
@@ -424,11 +434,8 @@ void StatusLed::blinkTask()
             continue;
         }
 
-        // Времена горения: настройки класса (setLongMs/setShortMs), иначе из pattern.
-        const uint32_t longOn = (longCfg > 0) ? longCfg
-                                              : ((current.timeMs > 0) ? current.timeMs : kLedBlinkOnMs);
-        const uint32_t shortOn = (shortCfg > 0) ? shortCfg
-                                                : ((current.timeMs > 0) ? (current.timeMs / 3) : (kLedBlinkOnMs / 2));
+        const uint32_t longOn = (longCfg > 0) ? longCfg : mLedBlinkLongMs;
+        const uint32_t shortOn = (shortCfg > 0) ? shortCfg : mLedBlinkShortMs;
         bool changed = false;
 
         for (uint8_t i = 0; (i < current.longBlinks) && !changed; ++i)
@@ -470,7 +477,7 @@ void StatusLed::blinkTask()
         }
 
         // Пауза между сериями, но не дольше, чем до момента отпускания приоритета.
-        TickType_t pauseTicks = pdMS_TO_TICKS((current.timeMs > 0) ? current.timeMs : kLedBlinkOffMs);
+        TickType_t pauseTicks = pdMS_TO_TICKS((longCfg > 0) ? longCfg : mLedBlinkOffMs);
         if (due != 0)
         {
             const int32_t remain = static_cast<int32_t>(due - xTaskGetTickCount());

@@ -28,10 +28,10 @@ LedResult apply(const LedPattern &pattern);
 /* Показать образец: мигание яркостью (без пауз и без выключения в 0). */
 LedResult apply(const LedBrightnessPattern &pattern);
 
-/* Время горения длинного сигнала, мс (0 — брать из pattern.timeMs). */
+/* Время горения длинного сигнала, мс (0 — значение по умолчанию 1000). */
 void setLongMs(uint32_t ms);
 
-/* Время горения короткого сигнала, мс (0 — брать из pattern.timeMs). */
+/* Время горения короткого сигнала, мс (0 — значение по умолчанию 300). */
 void setShortMs(uint32_t ms);
 
 /* Погасить светодиод. */
